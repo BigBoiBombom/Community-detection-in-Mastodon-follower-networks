@@ -32,12 +32,12 @@ def extract_nodes(account_data, instance_name):
 
     for account, details in account_data.items():
         add_username(account)
-        for follower in details.get("followers", []):
+        for follower in details.get("followers") or []:
             follower_name = follower.get("acct")
             if follower_name:
                 add_username(follower_name)
 
-        for following in details.get("following", []):
+        for following in details.get("following") or []:
             following_name = following.get("acct")
             if following_name:
                 add_username(following_name)

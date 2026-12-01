@@ -17,14 +17,14 @@ def JSON_to_graph_edges(input_json, output_csv):
             for record in data.items():
                 target_name = record[0]
                 print(f"Processing followers of: {target_name}")
-                for follower in record[1]["followers"]:
+                for follower in record[1].get("followers") or []:
                     source_name = follower["acct"]
                     if (source_name, target_name) not in duplicate_check:
                         duplicate_check.add((source_name, target_name))
                         writer.writerow([source_name, target_name])
                     
                 print(f"Processing followings of: {target_name}")
-                for following in record[1]["following"]:
+                for following in record[1].get("following") or []:
                     source_name = following["acct"]
                     if (target_name, source_name) not in duplicate_check:
                         duplicate_check.add((target_name, source_name))
