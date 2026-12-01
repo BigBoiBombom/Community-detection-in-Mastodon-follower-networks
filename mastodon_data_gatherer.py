@@ -8,7 +8,7 @@ from consts_and_methods import MissingTokenError, check_access_tokens, load_env_
 
 def get_following_of_account(instance_url, account_id, account_name, depth, max_depth=3, max_following=1000):
     if account_id in seen_accounts:
-        if gathered_data[account_name]["following"] != None:
+        if gathered_data.get(account_name, {}).get("following") is not None:
             log_info(f"Skipping account {account_id}, already processed.")
             return []
     
@@ -17,7 +17,7 @@ def get_following_of_account(instance_url, account_id, account_name, depth, max_
     url = f"{instance_url}/api/v1/accounts/{account_id}/following"
     response = requests.get(url, headers=get_headers(instance_url))
     if response.status_code == 200:
-        gathered_data[account_name] = {"followers": None, "following": None}
+        gathered_data.setdefault(account_name, {"followers": None, "following": None})
         log_info(f"Fetching following for {account_name} ({depth}) from {instance_url}")
     else:
         log_info("Error verifying credentials.")
@@ -48,7 +48,7 @@ def get_following_of_account(instance_url, account_id, account_name, depth, max_
 
 def get_followers_of_account(instance_url, account_id, account_name, depth, max_depth=3, max_followers=1000):
     if account_id in seen_accounts:
-        if gathered_data[account_name]["followers"] != None:
+        if gathered_data.get(account_name, {}).get("followers") is not None:
             log_info(f"Skipping account {account_id}, already processed.")
             return []
     
@@ -57,6 +57,7 @@ def get_followers_of_account(instance_url, account_id, account_name, depth, max_
     url = f"{instance_url}/api/v1/accounts/{account_id}/followers"
     response = requests.get(url, headers=get_headers(instance_url))
     if response.status_code == 200:
+        gathered_data.setdefault(account_name, {"followers": None, "following": None})
         log_info(f"Fetching followers for {account_name} ({depth}) from {instance_url}")
     else:
         log_info("Error verifying credentials.")
