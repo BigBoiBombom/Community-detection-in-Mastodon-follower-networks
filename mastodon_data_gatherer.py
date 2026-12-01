@@ -94,7 +94,7 @@ def process_instance(instance):
     account_id = response.json()["id"]
     account_name = response.json()["acct"]
     if account_name == '':
-        account_name = response.json()["acct"]
+        account_name = response.json()["username"]
     get_following_of_account(instance, account_id, account_name, current_depth)
     get_followers_of_account(instance, account_id, account_name, current_depth)
     accounts_processed = 0
