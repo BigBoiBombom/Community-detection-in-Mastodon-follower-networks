@@ -9,7 +9,7 @@ from consts_and_methods import DATA_DIR
 input_csv = os.path.join(DATA_DIR, "hostux_social-edges.csv")
 nodes_csv = os.path.join(DATA_DIR, "hostux_social-nodes.csv")
 
-data = pd.read_csv(input_csv, header=None, names=["source", "target"])
+data = pd.read_csv(input_csv)
 G = nx.from_pandas_edgelist(data, source="source", target="target", create_using=nx.DiGraph())
 
 def label_propagation(G):
