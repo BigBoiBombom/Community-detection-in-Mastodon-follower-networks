@@ -1,7 +1,9 @@
 import requests
 import time
 import multiprocessing
+import sys
 from consts_and_methods import get_headers, save_data, fetch_paginated_data, log_info, setup_logging, seen_accounts, to_process_accounts, gathered_data, INSTANCES
+from consts_and_methods import MissingTokenError, check_access_tokens, load_env_file
 
 
 def get_following_of_account(instance_url, account_id, account_name, depth, max_depth=3, max_following=1000):
@@ -114,6 +116,12 @@ def process_instance(instance):
 
 
 if __name__ == "__main__":
+    load_env_file()
+    try:
+        check_access_tokens(INSTANCES)
+    except MissingTokenError as e:
+        sys.exit(f"Error: {e}")
+
     try:
         setup_logging()
         with multiprocessing.Pool(processes=len(INSTANCES)) as pool:

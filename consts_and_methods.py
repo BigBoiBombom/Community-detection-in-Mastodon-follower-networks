@@ -3,6 +3,8 @@ import json
 import requests
 import logging
 import sys
+import os
+import re
 from datetime import datetime
 
 INSTANCES = [
@@ -10,22 +12,84 @@ INSTANCES = [
     "https://ioc.exchange",
     "https://hostux.social"
 ]
-ACCESS_TOKENS = {
-    "https://mastodon.social": "1BjOwLRxNOmHHItnsU05yFIlnpiWd2A3fmXrUcRqraE",
-    "https://musicworld.social": "lu4qNA5lG8CzWvQvF6GTqEg1j1KpMVJSer6cjkq-e8g",
-    "https://ioc.exchange": "bAk_j0V9d3N3kvRvPvnjbCK9XYIRhcMC3VLL0FfrI7Y",
-    "https://hostux.social": "QtM5SzpcjAAZzVLffkA0VnLvqIk_Bnoa_Gd5wjQhYgc",
-    "https://techhub.social": "DkPMqb4Of-N-b3__8Lo-GhmTEUA7bD1tbtOcp2OHZoI"
-}
+# Access tokens are read from environment variables, one per instance:
+#   https://hostux.social -> MASTODON_TOKEN_HOSTUX_SOCIAL
+# They can also be put in a local .env file (see .env.example).
+TOKEN_ENV_PREFIX = "MASTODON_TOKEN_"
 
 seen_accounts = set()
 to_process_accounts = set()
 gathered_data = {}
 
 
+class MissingTokenError(RuntimeError):
+    """Raised when no access token is configured for an instance."""
+
+
+def token_env_var(instance_url):
+    """Name of the environment variable that holds the token for an instance.
+
+    https://hostux.social -> MASTODON_TOKEN_HOSTUX_SOCIAL
+    """
+    host = instance_url.split("://", 1)[-1].strip("/")
+    return TOKEN_ENV_PREFIX + re.sub(r"[^0-9A-Za-z]", "_", host).upper()
+
+
+def load_env_file(path=".env", environ=None):
+    """Load KEY=value lines from a local .env file, if there is one.
+
+    Lines starting with # are comments. Variables that are already set
+    in the environment are not overridden.
+    """
+    if environ is None:
+        environ = os.environ
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            if key and value and not environ.get(key):
+                environ[key] = value
+
+
+def get_access_token(instance_url, environ=None):
+    if environ is None:
+        environ = os.environ
+    var = token_env_var(instance_url)
+    token = environ.get(var, "").strip()
+    if not token:
+        raise MissingTokenError(
+            f"No access token for {instance_url}. Set the environment variable "
+            f"{var} or add it to a .env file (see .env.example)."
+        )
+    return token
+
+
+def check_access_tokens(instances, environ=None):
+    """Fail early, naming every instance that has no token configured."""
+    missing = []
+    for instance_url in instances:
+        try:
+            get_access_token(instance_url, environ)
+        except MissingTokenError:
+            missing.append(token_env_var(instance_url))
+    if missing:
+        raise MissingTokenError(
+            "Missing Mastodon access token(s): " + ", ".join(missing)
+            + ". Set them as environment variables or in a .env file (see .env.example)."
+        )
+
+
 def get_headers(instance_url):
     return {
-        "Authorization": f"Bearer {ACCESS_TOKENS[instance_url]}"
+        "Authorization": f"Bearer {get_access_token(instance_url)}"
     }
 
 
