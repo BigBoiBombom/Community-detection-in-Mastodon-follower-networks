@@ -1,0 +1,7 @@
+# Runtime dependencies (PyPI names; the import name is noted where it differs)
+requests
+pandas
+networkx
+python-louvain    # import community
+igraph            # import igraph (formerly published as python-igraph)
+leidenalg

@@ -1,12 +1,14 @@
 import requests
 import time
 import multiprocessing
+import sys
 from consts_and_methods import get_headers, save_data, fetch_paginated_data, log_info, setup_logging, seen_accounts, to_process_accounts, gathered_data, INSTANCES
+from consts_and_methods import MissingTokenError, check_access_tokens, load_env_file
 
 
 def get_following_of_account(instance_url, account_id, account_name, depth, max_depth=3, max_following=1000):
     if account_id in seen_accounts:
-        if gathered_data[account_name]["following"] != None:
+        if gathered_data.get(account_name, {}).get("following") is not None:
             log_info(f"Skipping account {account_id}, already processed.")
             return []
     
@@ -15,7 +17,7 @@ def get_following_of_account(instance_url, account_id, account_name, depth, max_
     url = f"{instance_url}/api/v1/accounts/{account_id}/following"
     response = requests.get(url, headers=get_headers(instance_url))
     if response.status_code == 200:
-        gathered_data[account_name] = {"followers": None, "following": None}
+        gathered_data.setdefault(account_name, {"followers": None, "following": None})
         log_info(f"Fetching following for {account_name} ({depth}) from {instance_url}")
     else:
         log_info("Error verifying credentials.")
@@ -46,7 +48,7 @@ def get_following_of_account(instance_url, account_id, account_name, depth, max_
 
 def get_followers_of_account(instance_url, account_id, account_name, depth, max_depth=3, max_followers=1000):
     if account_id in seen_accounts:
-        if gathered_data[account_name]["followers"] != None:
+        if gathered_data.get(account_name, {}).get("followers") is not None:
             log_info(f"Skipping account {account_id}, already processed.")
             return []
     
@@ -55,6 +57,7 @@ def get_followers_of_account(instance_url, account_id, account_name, depth, max_
     url = f"{instance_url}/api/v1/accounts/{account_id}/followers"
     response = requests.get(url, headers=get_headers(instance_url))
     if response.status_code == 200:
+        gathered_data.setdefault(account_name, {"followers": None, "following": None})
         log_info(f"Fetching followers for {account_name} ({depth}) from {instance_url}")
     else:
         log_info("Error verifying credentials.")
@@ -92,7 +95,7 @@ def process_instance(instance):
     account_id = response.json()["id"]
     account_name = response.json()["acct"]
     if account_name == '':
-        account_name = response.json()["acct"]
+        account_name = response.json()["username"]
     get_following_of_account(instance, account_id, account_name, current_depth)
     get_followers_of_account(instance, account_id, account_name, current_depth)
     accounts_processed = 0
@@ -114,6 +117,12 @@ def process_instance(instance):
 
 
 if __name__ == "__main__":
+    load_env_file()
+    try:
+        check_access_tokens(INSTANCES)
+    except MissingTokenError as e:
+        sys.exit(f"Error: {e}")
+
     try:
         setup_logging()
         with multiprocessing.Pool(processes=len(INSTANCES)) as pool:
