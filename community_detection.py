@@ -3,9 +3,11 @@ import networkx as nx
 import community as community_louvain
 import igraph as ig
 import leidenalg
+import os
+from consts_and_methods import DATA_DIR
 
-input_csv = "hostux_social-edges.csv"
-nodes_csv = "hostux_social-nodes.csv"
+input_csv = os.path.join(DATA_DIR, "hostux_social-edges.csv")
+nodes_csv = os.path.join(DATA_DIR, "hostux_social-nodes.csv")
 
 data = pd.read_csv(input_csv, header=None, names=["source", "target"])
 G = nx.from_pandas_edgelist(data, source="source", target="target", create_using=nx.DiGraph())

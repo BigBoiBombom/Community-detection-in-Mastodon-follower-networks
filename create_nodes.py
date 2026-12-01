@@ -1,5 +1,7 @@
 import json
 import csv
+import os
+from consts_and_methods import DATA_DIR
 
 
 def load_json(filepath):
@@ -53,9 +55,9 @@ def save_nodes_to_csv(nodes, output_file):
 
 if __name__ == "__main__":
     for instance_file in ['hostux_social', 'ioc_exchange', 'musicworld_social']:
-        output_file = f'{instance_file}-nodes.csv'
+        output_file = os.path.join(DATA_DIR, f'{instance_file}-nodes.csv')
 
-        account_data = load_json(f'network_data-{instance_file}.json')
+        account_data = load_json(os.path.join(DATA_DIR, f'network_data-{instance_file}.json'))
         nodes = extract_nodes(account_data, instance_file)
         save_nodes_to_csv(nodes, output_file)
 

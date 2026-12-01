@@ -16,6 +16,8 @@ INSTANCES = [
 #   https://hostux.social -> MASTODON_TOKEN_HOSTUX_SOCIAL
 # They can also be put in a local .env file (see .env.example).
 TOKEN_ENV_PREFIX = "MASTODON_TOKEN_"
+# The collected JSON files and the generated CSV files are stored here.
+DATA_DIR = "data"
 
 seen_accounts = set()
 to_process_accounts = set()
@@ -94,7 +96,8 @@ def get_headers(instance_url):
 
 
 def save_data(data, filename, mode='w'):
-    with open(f'data/{filename}', mode) as f:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(os.path.join(DATA_DIR, filename), mode) as f:
         json.dump(data, f, indent=4)
     print(f"Data saved to {filename}")
 

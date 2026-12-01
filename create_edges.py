@@ -1,5 +1,7 @@
 import json
 import csv
+import os
+from consts_and_methods import DATA_DIR
 
 graph_data = set()
 
@@ -30,17 +32,17 @@ def JSON_to_graph_edges(input_json, output_csv):
     print(f"CSV file '{output_csv}' has been created.")
 
 if __name__ == "__main__":
-    input_json = "network_data-hostux_social.json"
-    output_csv = "hostux_social-edges.csv"
+    input_json = os.path.join(DATA_DIR, "network_data-hostux_social.json")
+    output_csv = os.path.join(DATA_DIR, "hostux_social-edges.csv")
     
     JSON_to_graph_edges(input_json, output_csv)
     
-    input_json = "network_data-ioc_exchange.json"
-    output_csv = "ioc_exchange-edges.csv"
+    input_json = os.path.join(DATA_DIR, "network_data-ioc_exchange.json")
+    output_csv = os.path.join(DATA_DIR, "ioc_exchange-edges.csv")
     
     JSON_to_graph_edges(input_json, output_csv)
     
-    input_json = "network_data-musicworld_social.json"
-    output_csv = "musicworld_social-edges.csv"
+    input_json = os.path.join(DATA_DIR, "network_data-musicworld_social.json")
+    output_csv = os.path.join(DATA_DIR, "musicworld_social-edges.csv")
     
     JSON_to_graph_edges(input_json, output_csv)
