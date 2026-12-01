@@ -1,0 +1,15 @@
+# Local secrets (copy .env.example to .env)
+.env
+
+# Collected data and generated CSVs (contain real account data)
+data/
+
+# Logs
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
